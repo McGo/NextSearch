@@ -10,6 +10,14 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-11-19
+
+### Security
+
+- **PHP 8.5.13.** The app image now runs PHP 8.5.13 from the PHP security release of
+  2026-11-19, on the shared base image `mirkohaaser/php:8.5.13-nginx`. Nothing else
+  changes.
+
 ## [0.8.1] — 2026-10-21
 
 ### Security
@@ -305,6 +313,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.8.2]: https://github.com/McGo/NextSearch/releases/tag/v0.8.2
 [0.8.1]: https://github.com/McGo/NextSearch/releases/tag/v0.8.1
 [0.8.0]: https://github.com/McGo/NextSearch/releases/tag/v0.8.0
 [0.7.0]: https://github.com/McGo/NextSearch/releases/tag/v0.7.0

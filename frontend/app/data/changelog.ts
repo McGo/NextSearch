@@ -29,6 +29,17 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.2',
+    date: '2026-11-19',
+    entries: [
+      {
+        kind: 'fixed',
+        de: 'Sicherheitsupdate auf PHP 8.5.13 aus dem PHP-Sicherheitsrelease vom 19. November 2026.',
+        en: 'Security update to PHP 8.5.13 from the PHP security release of 19 November 2026.'
+      }
+    ]
+  },
+  {
     version: '0.8.1',
     date: '2026-10-21',
     entries: [
