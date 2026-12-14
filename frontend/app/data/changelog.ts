@@ -29,6 +29,22 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.0',
+    date: '2026-12-14',
+    entries: [
+      {
+        kind: 'fixed',
+        de: 'Alle Pakete aktualisiert. Damit sind die bekannten Sicherheitslücken in den PHP-Abhängigkeiten geschlossen.',
+        en: 'All packages updated. This closes the known vulnerabilities in the PHP dependencies.'
+      },
+      {
+        kind: 'changed',
+        de: 'Als mitgelieferter Objektspeicher läuft SeaweedFS statt MinIO. Wer ein eigenes S3 nutzt, muss keine Daten umziehen.',
+        en: 'The bundled object store is now SeaweedFS instead of MinIO. With your own S3, no data has to move.'
+      }
+    ]
+  },
+  {
     version: '0.8.2',
     date: '2026-11-19',
     entries: [

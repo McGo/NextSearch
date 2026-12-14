@@ -10,6 +10,26 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-14
+
+### Security
+
+- **Dependencies updated.** Laravel 13.46, Guzzle 7.18, Nuxt 4.7, Nuxt UI 4.13 and
+  everything below them. This clears all 71 known advisories in the PHP dependencies.
+
+### Changed
+
+- **SeaweedFS instead of MinIO** as the bundled object store, the fallback for local use
+  and for trying NextSearch out. The MinIO project is archived and its image has been
+  withdrawn from Docker Hub, so a fresh install failed. An installation that runs on the
+  bundled MinIO has to act: set `AWS_ENDPOINT=http://seaweedfs:8333` in `.env` and run `make migrate-minio`
+  before starting the new version — see
+  [docs/hosting.md](docs/hosting.md#moving-from-minio-to-seaweedfs). With an
+  external S3 nothing moves; if you removed the `minio` service from the compose file,
+  remove `seaweedfs` and its `depends_on` entry as well.
+- **PHP 8.5 is the minimum.** The app image already ran on it; `composer.json`, CI and the
+  dependency stage of the image now use the same base image, `mirkohaaser/php:8.5.13-nginx`.
+
 ## [0.8.2] — 2026-11-19
 
 ### Security
@@ -313,6 +333,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.9.0]: https://github.com/McGo/NextSearch/releases/tag/v0.9.0
 [0.8.2]: https://github.com/McGo/NextSearch/releases/tag/v0.8.2
 [0.8.1]: https://github.com/McGo/NextSearch/releases/tag/v0.8.1
 [0.8.0]: https://github.com/McGo/NextSearch/releases/tag/v0.8.0
