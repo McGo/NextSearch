@@ -10,6 +10,8 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-14
+
 ### Changed
 
 - **Bundled services updated:** Postgres 18.7, Meilisearch 1.60.1, Tika 3.4.0 and
@@ -350,6 +352,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.9.1]: https://github.com/McGo/NextSearch/releases/tag/v0.9.1
 [0.9.0]: https://github.com/McGo/NextSearch/releases/tag/v0.9.0
 [0.8.2]: https://github.com/McGo/NextSearch/releases/tag/v0.8.2
 [0.8.1]: https://github.com/McGo/NextSearch/releases/tag/v0.8.1

@@ -29,6 +29,22 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.1',
+    date: '2026-12-14',
+    entries: [
+      {
+        kind: 'fixed',
+        de: 'Die Texterkennung räumt ihre temporären Dateien auf. Bisher konnten sie nach Abbrüchen die Platte des Servers füllen.',
+        en: 'Text extraction cleans up its temporary files. After aborted runs they could fill the disk of the server.'
+      },
+      {
+        kind: 'changed',
+        de: 'Mitgelieferte Dienste aktualisiert: Postgres, Meilisearch, Tika und Gotenberg. Der Suchindex wird beim ersten Start übernommen.',
+        en: 'Bundled services updated: Postgres, Meilisearch, Tika and Gotenberg. The search index is migrated on the first start.'
+      }
+    ]
+  },
+  {
     version: '0.9.0',
     date: '2026-12-14',
     entries: [
