@@ -20,6 +20,13 @@ Images for each release are published to Docker Hub as
   `docker volume rm nextsearch_demo_nextcloud_data`.
 - GitHub Actions moved to their current major versions, all on Node 24.
 
+### Fixed
+
+- **Tika no longer fills the disk.** When its worker process was killed mid-document, the
+  temporary files stayed in the container's `/tmp` for good. They are now cleared on start
+  and after an hour. The fix is in `docker-compose.yml`; existing installations have to
+  take over the `entrypoint` of the `tika` service.
+
 ## [0.9.0] — 2026-12-14
 
 ### Security

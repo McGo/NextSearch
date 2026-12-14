@@ -204,6 +204,21 @@ services:
   # Das -full-Tag bringt Tesseract samt Sprachpaketen mit — kein eigener OCR-Container.
   tika:
     image: apache/tika:3.4.0.0-full
+    # Tika parst in einem Kindprozess. Wird der hart beendet (Zeitüberschreitung,
+    # Speichermangel), bleiben seine Dateien in /tmp liegen, auch über einen
+    # Neustart hinweg. Deshalb: beim Start leeren, danach alle 10 Minuten löschen,
+    # was älter als eine Stunde ist. Die Statusdatei *-server-forked-* muss
+    # bleiben, ohne sie beendet sich Tika. Die java-Zeile ist der Entrypoint des
+    # Images und beim Versionswechsel mit ihm abzugleichen.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        find /tmp -mindepth 1 -delete
+        while sleep 600; do
+          find /tmp -mindepth 1 -mmin +60 ! -name 'apache-tika-server-forked-*' -delete
+        done 2>/dev/null &
+        exec java -cp "/tika-server-standard-$${TIKA_VERSION}.jar:/tika-extras/*" org.apache.tika.server.core.TikaServerCli -h 0.0.0.0
     restart: unless-stopped
 
   # Nur für Vorschaubilder von Office-Dateien. PREVIEW_OFFICE_ENABLED=false
