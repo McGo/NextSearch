@@ -16,9 +16,9 @@ So the NextSearch side is:
 The backing services — Postgres, Redis, Meilisearch, Tika and Gotenberg — you
 point at over the network: reuse an existing one where you have it, add the rest
 from Community Applications. Object storage is the exception worth calling out:
-the stack below runs a small MinIO alongside NextSearch that writes to Unraid
+the stack below runs a small SeaweedFS alongside NextSearch that writes to Unraid
 storage, so previews and extracted text stay on your array and you don't need an
-external S3 at all. MinIO is the one extra sidecar; the NextSearch application
+external S3 at all. SeaweedFS is the one extra sidecar; the NextSearch application
 itself is the two containers above.
 
 ## Are the dependencies available on Unraid?
@@ -32,7 +32,7 @@ Yes — all of them, on `linux/amd64` (Unraid's architecture):
 | Meilisearch | `getmeili/meilisearch` | Community Applications template |
 | Tika | `apache/tika:3.3.1.0-full` | used by the official Unraid Paperless-ngx guide |
 | Gotenberg | `gotenberg/gotenberg:8` | used by the official Unraid Paperless-ngx guide |
-| S3 | `minio/minio` | Community Applications template — or point at external S3 |
+| S3 | `chrislusf/seaweedfs` | bundled in the stack below — or point at external S3 |
 
 The `apache/tika` `-full` tag carries Tesseract and its language packs, so OCR
 needs no separate container. Gotenberg is only used for previews of Office
@@ -81,9 +81,9 @@ services:
       TIKA_URL: http://192.168.1.10:9998
       GOTENBERG_URL: http://192.168.1.10:3000
 
-      # Object storage: the bundled MinIO below, backed by Unraid storage.
+      # Object storage: the bundled SeaweedFS below, backed by Unraid storage.
       FILESYSTEM_DISK: s3
-      AWS_ENDPOINT: http://minio:9000
+      AWS_ENDPOINT: http://seaweedfs:8333
       AWS_ACCESS_KEY_ID: nextsearch
       AWS_SECRET_ACCESS_KEY: nextsearch-secret
       AWS_BUCKET: nextsearch
@@ -91,7 +91,7 @@ services:
     volumes:
       - /mnt/user/appdata/nextsearch/storage:/app/storage
     depends_on:
-      minio:
+      seaweedfs:
         condition: service_healthy
     restart: unless-stopped
 
@@ -99,16 +99,25 @@ services:
   # Unraid storage. NextSearch creates the bucket itself on first boot, so no
   # setup is needed. Point the volume at any pool or share you like — appdata
   # is fine, a dedicated share is tidier for a large archive.
-  minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    command: ["server", "/data", "--console-address", ":9001"]
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    command:
+      - server
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port=8333
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -master.telemetry=false
     environment:
-      MINIO_ROOT_USER: nextsearch
-      MINIO_ROOT_PASSWORD: nextsearch-secret
+      AWS_ACCESS_KEY_ID: nextsearch
+      AWS_SECRET_ACCESS_KEY: nextsearch-secret
     volumes:
-      - /mnt/user/appdata/nextsearch/minio:/data
+      - /mnt/user/appdata/nextsearch/seaweedfs:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/healthz"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -203,24 +212,25 @@ worth reusing.
 ## Object storage (S3)
 
 NextSearch stores preview images and extracted text in S3-compatible storage.
-The stack above bundles MinIO for that, writing to Unraid storage — the default,
+The stack above bundles SeaweedFS for that, writing to Unraid storage — the default,
 and nothing to set up: NextSearch creates the bucket itself on first boot, so it
 just works.
 
-- **Where it lands.** The MinIO volume is `…/appdata/nextsearch/minio:/data`.
+- **Where it lands.** The SeaweedFS volume is `…/appdata/nextsearch/seaweedfs:/data`.
   For a large archive, point it at a dedicated share instead of appdata — the
   blobs grow with the index, and appdata usually lives on the cache pool. Only
   the path changes; nothing else moves.
-- **Reuse an existing MinIO** instead of the bundled one: drop the `minio`
+- **Reuse an existing S3 server** (a MinIO, Garage, …) instead of the bundled
+  one: drop the `seaweedfs`
   service and its `depends_on`, and point `AWS_ENDPOINT` at your instance with
   its own key/secret and bucket.
-- **External S3** (AWS, Backblaze B2, Wasabi): drop the `minio` service, set the
+- **External S3** (AWS, Backblaze B2, Wasabi): drop the `seaweedfs` service, set the
   `AWS_*` values, remove `AWS_ENDPOINT`, and set
   `AWS_USE_PATH_STYLE_ENDPOINT=false`. Use `AWS_ROOT` to keep NextSearch under a
   prefix inside a shared bucket. With a real provider the bucket must already
   exist — a restricted key often can't create one.
 
-The MinIO root user/password and the app's `AWS_ACCESS_KEY_ID` /
+The keys on the `seaweedfs` service and the app's `AWS_ACCESS_KEY_ID` /
 `AWS_SECRET_ACCESS_KEY` are the same credentials; change them together.
 
 ## First run
@@ -238,6 +248,12 @@ Bump the image tags in the stack to the new version and redeploy the stack
 (Compose Manager → Update). The `app` container re-runs migrations on start.
 Nothing in Postgres or your object storage is touched by an image swap; the
 search index rebuilds itself if you ever clear it.
+
+**Coming from a stack with MinIO** (this guide up to 0.8.2): its image is no longer
+available. Add the `seaweedfs` service next to `minio`, copy the bucket across with any S3
+tool (`rclone copy`, `aws s3 sync`), then switch `AWS_ENDPOINT` and remove `minio`. The
+reasons, and what is lost without the copy, are in
+[docs/hosting.md](hosting.md#moving-from-minio-to-seaweedfs).
 
 ## Doing it without Compose Manager
 

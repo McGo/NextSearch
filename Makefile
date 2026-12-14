@@ -1,5 +1,7 @@
 COMPOSE      := docker compose
 COMPOSE_DEMO := docker compose -f docker-compose.yml -f compose.demo.yml
+COMPOSE_MINIO := docker compose -f docker-compose.yml -f compose.migrate-minio.yml
+PHP_IMAGE    := mirkohaaser/php:8.5.13-nginx
 
 .DEFAULT_GOAL := help
 
@@ -67,7 +69,12 @@ demo: ## Stack samt Demo-Nextcloud starten
 demo-seed: ## Beispieldateien in die Demo-Nextcloud legen
 	./demo/seed.sh
 
+.PHONY: migrate-minio
+migrate-minio: ## Objekte aus dem alten MinIO nach SeaweedFS kopieren (bis 0.8.2)
+	$(COMPOSE_MINIO) run --rm migrate-minio
+	$(COMPOSE_MINIO) rm -sf minio
+
 .PHONY: lockfiles
 lockfiles: ## Lockfiles unter Linux neu erzeugen (siehe CONTRIBUTING.md)
 	docker run --rm -v "$(PWD)/frontend:/app" -w /app node:24-alpine npm install --package-lock-only
-	docker run --rm -v "$(PWD)/backend:/app" -w /app -e COMPOSER_HOME=/tmp composer:2 composer update --lock
+	docker run --rm -v "$(PWD)/backend:/app" -w /app -e COMPOSER_HOME=/tmp $(PHP_IMAGE) composer update --lock

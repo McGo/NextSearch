@@ -182,7 +182,7 @@ internally to Laravel; everything else sits on the Compose network with no publi
 | `meilisearch` | search index |
 | `tika` | text extraction including OCR |
 | `gotenberg` | Office files to PDF, previews only |
-| `minio` | object storage for previews and text blobs |
+| `seaweedfs` | object storage for previews and text blobs |
 
 More in [docs/architecture.md](docs/architecture.md); format coverage in
 [docs/formats.md](docs/formats.md); how the built-in help keeps itself current in
@@ -219,11 +219,14 @@ WORKER_REPLICAS=6 docker compose up -d
 Text extraction is the bottleneck, especially with OCR. If you don't need it, set
 `TIKA_OCR_ENABLED=false` — scanned PDFs then stay in the index without their text.
 
-### Your own S3 instead of MinIO
+### Your own S3 instead of SeaweedFS
 
 In `.env`, point `AWS_*` at your provider, clear `AWS_ENDPOINT`, set
-`AWS_USE_PATH_STYLE_ENDPOINT=false`. The `minio` service can then be removed from
-`docker-compose.yml`.
+`AWS_USE_PATH_STYLE_ENDPOINT=false`. The `seaweedfs` service and its `depends_on` entry
+can then be removed from `docker-compose.yml`.
+
+Installations up to 0.8.2 came with MinIO instead. Moving the objects over:
+[docs/hosting.md](docs/hosting.md#moving-from-minio-to-seaweedfs).
 
 ### TLS
 

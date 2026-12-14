@@ -113,7 +113,7 @@ class BootstrapCommand extends Command
     }
 
     /**
-     * The bundled MinIO starts without a bucket. With a real S3 provider the
+     * The bundled SeaweedFS starts without a bucket. With a real S3 provider the
      * permission for this is usually missing — then the message is swallowed and
      * the bucket has to exist already.
      */

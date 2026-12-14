@@ -106,7 +106,7 @@ class DocumentController extends Controller
     /**
      * The preview image runs through the backend rather than a signed S3 URL:
      * the object store deliberately has no open port, and a presigned URL to
-     * http://minio:9000 would be unreachable from the browser. The images are
+     * http://seaweedfs:8333 would be unreachable from the browser. The images are
      * small, so it doesn't matter.
      */
     public function preview(Request $request, Document $document): StreamedResponse

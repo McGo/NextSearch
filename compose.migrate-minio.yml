@@ -1,0 +1,57 @@
+# One-off: copies the objects of an installation up to 0.8.2 from MinIO into
+# SeaweedFS. See docs/hosting.md, "Moving from MinIO to SeaweedFS".
+#
+#   make migrate-minio
+#
+# The old volume is only read from and stays in place afterwards.
+
+services:
+  # minio/minio is no longer available from Docker Hub; this is a maintained
+  # build that reads the same on-disk format. The service keeps its old name, so
+  # Compose replaces a leftover `minio` container instead of running a second
+  # server on the same volume.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:a5d54a78afeaed84a5e8b58e68bb19257945156cecf1ed3bf463e9301a514ac4
+    command: ["server", "/data"]
+    # The volume belongs to root, the image would run as an unprivileged user.
+    user: "0:0"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-nextsearch}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-nextsearch-secret}
+    volumes:
+      - minio_data:/data
+
+  migrate-minio:
+    image: rclone/rclone:1
+    # --ignore-existing: whatever NextSearch has written to the new store since
+    # is newer than the copy in the old one.
+    command:
+      - copy
+      - old:${AWS_BUCKET:-nextsearch}
+      - new:${AWS_BUCKET:-nextsearch}
+      - --ignore-existing
+      - --retries=10
+      - --retries-sleep=3s
+      - --stats=10s
+      - --stats-one-line
+      - -v
+    environment:
+      RCLONE_CONFIG_OLD_TYPE: s3
+      RCLONE_CONFIG_OLD_PROVIDER: Minio
+      RCLONE_CONFIG_OLD_ENDPOINT: http://minio:9000
+      RCLONE_CONFIG_OLD_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-nextsearch}
+      RCLONE_CONFIG_OLD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-nextsearch-secret}
+      RCLONE_CONFIG_NEW_TYPE: s3
+      RCLONE_CONFIG_NEW_PROVIDER: SeaweedFS
+      RCLONE_CONFIG_NEW_ENDPOINT: http://seaweedfs:8333
+      RCLONE_CONFIG_NEW_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-nextsearch}
+      RCLONE_CONFIG_NEW_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-nextsearch-secret}
+    depends_on:
+      minio:
+        condition: service_started
+      seaweedfs:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  minio_data:

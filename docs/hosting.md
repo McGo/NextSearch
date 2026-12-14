@@ -1,7 +1,7 @@
 # Hosting NextSearch
 
 The bundled `docker compose up` runs everything on one host: the app, the
-workers, and the backing services (Postgres, Redis, Meilisearch, MinIO, Tika,
+workers, and the backing services (Postgres, Redis, Meilisearch, SeaweedFS, Tika,
 Gotenberg). That is the simplest way to run NextSearch, and nothing here is
 required to use it.
 
@@ -28,7 +28,7 @@ started needlessly. Remove (or comment out) that service's block in
 itself — `app`, `web`, `worker`, `scheduler` — plus `tika` and, if previews
 are on, `gotenberg`.
 
-Redis, Meilisearch and MinIO have no published port by design; an external
+Redis, Meilisearch and SeaweedFS have no published port by design; an external
 Redis or Meilisearch must be reachable from the application containers over the
 network you run them on.
 
@@ -56,10 +56,10 @@ the app returns 500 on every route. Grant the user `ROLE` explicitly — e.g.
 `... +@all -@dangerous +role`. The sentinels themselves need no client auth from
 the app; only the data-node user does.
 
-### Real S3 instead of MinIO
+### Real S3 instead of SeaweedFS
 
 Point the `AWS_*` values at your provider, clear `AWS_ENDPOINT`, and set
-`AWS_USE_PATH_STYLE_ENDPOINT=false`. Then drop the `minio` service as above.
+`AWS_USE_PATH_STYLE_ENDPOINT=false`. Then drop the `seaweedfs` service as above.
 
 **A subfolder inside the bucket.** Set `AWS_ROOT` to keep every NextSearch
 object under one prefix instead of at the bucket root:
@@ -71,6 +71,30 @@ AWS_ROOT=nextsearch
 Preview images and text blobs are then written under `nextsearch/…` in the
 bucket. Leave it empty to use the bucket root. Changing it later does not move
 existing objects — set it before the first index, or re-index afterwards.
+
+### Moving from MinIO to SeaweedFS
+
+Up to 0.8.2 the bundled object store was MinIO. Its project is archived and the image has
+been withdrawn from Docker Hub, so a fresh install could no longer pull it. An installation
+that still has the image keeps running, but should move:
+
+1. In `.env`, set `AWS_ENDPOINT=http://seaweedfs:8333`. Leave `MINIO_ROOT_USER` and
+   `MINIO_ROOT_PASSWORD` in place for now — the copy signs in to the old store with them.
+2. Copy the objects:
+
+   ```
+   make migrate-minio
+   ```
+
+3. Start the new version with `docker compose up -d`.
+
+Skipping step 2 loses what is not rebuilt from Nextcloud, above all an uploaded logo and
+the images of instances and folders. Previews and extracted text would come back with a
+full re-index.
+
+The copy never overwrites an object that already exists in the new store, so it can be
+repeated. The old volume (`nextsearch_minio_data`) stays untouched; remove it with
+`docker volume rm` once everything looks right, and drop the two `MINIO_*` lines.
 
 ## Splitting web and app across compose files
 
@@ -186,7 +210,7 @@ reachable from the server during cutover), migrate the derived data as well:
 
 - **Meilisearch:** create a dump on the source (`POST /dumps` on the Meili
   instance) and start the target Meilisearch with `MEILI_IMPORT_DUMP`.
-- **S3/MinIO:** copy the objects, e.g. `aws s3 sync` between the buckets (mind
+- **S3/SeaweedFS:** copy the objects, e.g. `aws s3 sync` between the buckets (mind
   `AWS_ROOT` if source and target use different prefixes).
 
 This skips the re-index but has more moving parts. Prefer the re-index path

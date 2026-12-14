@@ -44,7 +44,7 @@ x-app-env: &app-env
   # A prefix inside the bucket, so NextSearch lives in a subfolder rather than
   # at the bucket root. Empty = the bucket root.
   AWS_ROOT: ${AWS_ROOT:-}
-  AWS_ENDPOINT: ${AWS_ENDPOINT:-http://minio:9000}
+  AWS_ENDPOINT: ${AWS_ENDPOINT:-http://seaweedfs:8333}
   AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-true}
 
   INDEX_DEFAULT_INTERVAL_MINUTES: ${INDEX_DEFAULT_INTERVAL_MINUTES:-15}
@@ -98,6 +98,9 @@ x-app-base: &app-base
     redis:
       condition: service_healthy
     meilisearch:
+      condition: service_healthy
+    # The bucket is created on boot, so the store has to be up by then.
+    seaweedfs:
       condition: service_healthy
   restart: unless-stopped
 
@@ -211,16 +214,28 @@ services:
       - --chromium-allow-list=file:///tmp/.*
     restart: unless-stopped
 
-  minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    command: ["server", "/data", "--console-address", ":9001"]
+  # S3-kompatibler Speicher für Vorschaubilder und Textauszüge. Master, Volume-
+  # Server und Filer kennen keine Anmeldung und lauschen deshalb nur auf
+  # loopback; von außen erreichbar ist allein das S3-Gateway mit den AWS_*-Schlüsseln.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    command:
+      - server
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port=8333
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -master.telemetry=false
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-nextsearch}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-nextsearch-secret}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-nextsearch}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-nextsearch-secret}
     volumes:
-      - minio_data:/data
+      - seaweedfs_data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/healthz"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -230,5 +245,5 @@ volumes:
   postgres_data:
   redis_data:
   meili_data:
-  minio_data:
+  seaweedfs_data:
   app_storage:

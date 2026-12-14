@@ -12,7 +12,7 @@ Browser
 └────────────┘                 │
                     ┌──────────┼──────────┬────────────┐
                     ▼          ▼          ▼            ▼
-               postgres      redis   meilisearch     minio
+               postgres      redis   meilisearch   seaweedfs
                                │
                     ┌──────────┴──────────┐
                     ▼                     ▼
@@ -25,7 +25,7 @@ Browser
 
 Only `web` has a published port. Nitro forwards `/api/**` to `app` — so the interface and
 the API share an origin, and the session cookie plus CSRF protection work without special
-handling. The backend is not reachable from outside; neither are Meilisearch or MinIO.
+handling. The backend is not reachable from outside; neither are Meilisearch or SeaweedFS.
 
 Two more paths take the same route: `/.well-known/oauth-protected-resource` and
 `/.well-known/oauth-authorization-server`. They belong to the MCP server's OAuth discovery
@@ -92,8 +92,8 @@ is set — the interface then flags that recognition errors are possible.
 | Office | Gotenberg → PDF → as above |
 | .eml, .md, .txt | no rendering, the interface shows a type tile |
 
-Images are served through the backend on request rather than via a signed S3 URL: MinIO
-has no published port by design, and a presigned URL to `http://minio:9000` would be
+Images are served through the backend on request rather than via a signed S3 URL: SeaweedFS
+has no published port by design, and a presigned URL to `http://seaweedfs:8333` would be
 unreachable from the browser. At ~30 KB per image that's no burden.
 
 ## Search
