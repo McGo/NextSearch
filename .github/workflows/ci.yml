@@ -9,15 +9,11 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
+    # The image the app ships on — keep in step with docker/app/Dockerfile.
+    container: mirkohaaser/php:8.5.13-nginx
 
     steps:
       - uses: actions/checkout@v4
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: pdo_sqlite, sqlite3, gd, intl, zip, bcmath
-          coverage: none
 
       - name: Dependencies
         working-directory: backend

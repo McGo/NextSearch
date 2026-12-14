@@ -8,7 +8,7 @@ make demo          # stack plus a throwaway Nextcloud
 make demo-seed     # drop sample files into it
 ```
 
-The code lives in `backend/` (Laravel 13, PHP 8.4) and `frontend/` (Nuxt 4). Both run in
+The code lives in `backend/` (Laravel 13, PHP 8.5) and `frontend/` (Nuxt 4). Both run in
 containers; locally installed PHP or Node versions don't matter.
 
 ## Tests
@@ -21,7 +21,7 @@ make lint          # Pint and ESLint
 Backend tests run against in-memory SQLite and need no running stack:
 
 ```bash
-docker run --rm -v "$PWD/backend:/app" -w /app php:8.4-cli php artisan test
+docker run --rm -v "$PWD:/app" -w /app/backend mirkohaaser/php:8.5.13-nginx php artisan test
 ```
 
 ## What to watch when making changes

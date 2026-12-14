@@ -1,7 +1,9 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — dependencies
 # ---------------------------------------------------------------------------
-FROM composer:2 AS vendor
+# Same image as the runtime (it ships composer), so dependencies are resolved
+# against the PHP version and extensions they later run on.
+FROM mirkohaaser/php:8.5.13-nginx AS vendor
 
 WORKDIR /app
 COPY backend/composer.json backend/composer.lock ./
