@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\ProcessDocumentJob;
+use App\Models\Document;
+use App\Models\IndexRun;
 use App\Services\Extraction\TikaClient;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
@@ -94,6 +97,15 @@ class ExtractionTest extends TestCase
         $result = $this->client()->extract($this->fileWith('x'), 'text/plain');
 
         $this->assertSame("Zeile eins mit Abstand\n\nZeile zwei", $result->text);
+    }
+
+    #[Test]
+    public function the_queue_waits_longer_than_a_document_may_take(): void
+    {
+        $job = new ProcessDocumentJob(new Document, new IndexRun);
+
+        $this->assertGreaterThan($job->timeout, config('queue.connections.redis.retry_after'));
+        $this->assertLessThan($job->timeout, config('nextsearch.tika.timeout'));
     }
 
     private function client(): TikaClient

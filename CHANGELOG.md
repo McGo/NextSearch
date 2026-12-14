@@ -10,6 +10,14 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+### Fixed
+
+- **Large scans no longer fail after five minutes.** Tika stopped at its own limit of 300
+  seconds, whatever `TIKA_TIMEOUT` said. The limit now follows `TIKA_TIMEOUT`, and the
+  default is 900 seconds. Needs the new `docker-compose.yml` and Docker Compose 2.23.1.
+- **A slow document is no longer processed twice at once.** The queue handed a job to a
+  second worker after 90 seconds, even though the first was still busy with it.
+
 ## [0.9.1] — 2026-12-14
 
 ### Changed

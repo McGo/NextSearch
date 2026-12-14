@@ -65,7 +65,7 @@ return [
 
     'tika' => [
         'url' => rtrim((string) env('TIKA_URL', 'http://tika:9998'), '/'),
-        'timeout' => (int) env('TIKA_TIMEOUT', 300),
+        'timeout' => (int) env('TIKA_TIMEOUT', 900),
         'ocr' => [
             'enabled' => filter_var(env('TIKA_OCR_ENABLED', true), FILTER_VALIDATE_BOOL),
             'languages' => (string) env('TIKA_OCR_LANGUAGES', 'deu+eng'),

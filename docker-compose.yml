@@ -28,6 +28,9 @@ x-app-env: &app-env
   REDIS_SENTINEL_SERVICE: ${REDIS_SENTINEL_SERVICE:-mymaster}
   CACHE_STORE: redis
   QUEUE_CONNECTION: redis
+  # Muss über der Laufzeit des längsten Jobs liegen (ProcessDocumentJob: 1800 s),
+  # sonst nimmt sich ein zweiter Worker dasselbe Dokument vor.
+  REDIS_QUEUE_RETRY_AFTER: ${REDIS_QUEUE_RETRY_AFTER:-1900}
   SESSION_DRIVER: redis
   SESSION_SAME_SITE: lax
 
@@ -72,7 +75,7 @@ x-app-env: &app-env
   MCP_REFRESH_TOKEN_TTL_DAYS: ${MCP_REFRESH_TOKEN_TTL_DAYS:-30}
 
   TIKA_URL: ${TIKA_URL:-http://tika:9998}
-  TIKA_TIMEOUT: ${TIKA_TIMEOUT:-300}
+  TIKA_TIMEOUT: ${TIKA_TIMEOUT:-900}
   TIKA_OCR_ENABLED: ${TIKA_OCR_ENABLED:-true}
   TIKA_OCR_LANGUAGES: ${TIKA_OCR_LANGUAGES:-deu+eng}
 
@@ -218,7 +221,10 @@ services:
         while sleep 600; do
           find /tmp -mindepth 1 -mmin +60 ! -name 'apache-tika-server-forked-*' -delete
         done 2>/dev/null &
-        exec java -cp "/tika-server-standard-$${TIKA_VERSION}.jar:/tika-extras/*" org.apache.tika.server.core.TikaServerCli -h 0.0.0.0
+        exec java -cp "/tika-server-standard-$${TIKA_VERSION}.jar:/tika-extras/*" org.apache.tika.server.core.TikaServerCli -h 0.0.0.0 -c /tika-config.xml
+    configs:
+      - source: tika_config
+        target: /tika-config.xml
     restart: unless-stopped
 
   # Nur für Vorschaubilder von Office-Dateien. PREVIEW_OFFICE_ENABLED=false
@@ -258,6 +264,16 @@ services:
       timeout: 5s
       retries: 20
     restart: unless-stopped
+
+configs:
+  # Tika bricht von sich aus nach 300 s ab, egal wie lange der Client wartet.
+  # Das Limit folgt deshalb TIKA_TIMEOUT.
+  tika_config:
+    content: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <properties><server><params>
+        <taskTimeoutMillis>${TIKA_TIMEOUT:-900}000</taskTimeoutMillis>
+      </params></server></properties>
 
 volumes:
   postgres_data:
