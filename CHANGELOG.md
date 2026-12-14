@@ -10,6 +10,16 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+### Changed
+
+- **Bundled services updated:** Postgres 18.7, Meilisearch 1.60.1, Tika 3.4.0 and
+  Gotenberg 8.40. Meilisearch migrates an existing index on its first start
+  (`MEILI_UPGRADE_DB`); there is no way back to the older version short of a re-index.
+- **The demo runs Nextcloud 35** instead of 31. Nextcloud does not upgrade across several
+  major versions, so an older demo volume has to go first:
+  `docker volume rm nextsearch_demo_nextcloud_data`.
+- GitHub Actions moved to their current major versions, all on Node 24.
+
 ## [0.9.0] — 2026-12-14
 
 ### Security

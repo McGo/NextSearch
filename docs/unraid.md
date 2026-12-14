@@ -30,7 +30,7 @@ Yes — all of them, on `linux/amd64` (Unraid's architecture):
 | Postgres | `postgres:18-alpine` | Community Applications template; often already running |
 | Redis | `redis:8-alpine` | Community Applications template; often already running |
 | Meilisearch | `getmeili/meilisearch` | Community Applications template |
-| Tika | `apache/tika:3.3.1.0-full` | used by the official Unraid Paperless-ngx guide |
+| Tika | `apache/tika:3.4.0.0-full` | used by the official Unraid Paperless-ngx guide |
 | Gotenberg | `gotenberg/gotenberg:8` | used by the official Unraid Paperless-ngx guide |
 | S3 | `chrislusf/seaweedfs` | bundled in the stack below — or point at external S3 |
 
@@ -167,7 +167,7 @@ These three are NextSearch-specific for most people. Two ways to run them:
 
 - **Meilisearch** — install the template, set `MEILI_MASTER_KEY`, and use
   `MEILI_ENV=production`. Point `MEILISEARCH_HOST` at `http://<host>:7700`.
-- **Tika** — add a container from `apache/tika:3.3.1.0-full`, port `9998`. Point
+- **Tika** — add a container from `apache/tika:3.4.0.0-full`, port `9998`. Point
   `TIKA_URL` at `http://<host>:9998`.
 - **Gotenberg** — add a container from `gotenberg/gotenberg:8`, port `3000`.
   Point `GOTENBERG_URL` at `http://<host>:3000`. Skip it if Office previews are
@@ -183,21 +183,22 @@ their service names (`http://meilisearch:7700`, `http://tika:9998`,
 
 ```yaml
   meilisearch:
-    image: getmeili/meilisearch:v1.50.0
+    image: getmeili/meilisearch:v1.60.1
     environment:
       MEILI_MASTER_KEY: your-meili-master-key
       MEILI_ENV: production
       MEILI_NO_ANALYTICS: "true"
+      MEILI_UPGRADE_DB: "true"   # migrates the index of an older version on start
     volumes:
       - /mnt/user/appdata/nextsearch/meili:/meili_data
     restart: unless-stopped
 
   tika:
-    image: apache/tika:3.3.1.0-full
+    image: apache/tika:3.4.0.0-full
     restart: unless-stopped
 
   gotenberg:
-    image: gotenberg/gotenberg:8.34
+    image: gotenberg/gotenberg:8.40
     command:
       - gotenberg
       - --api-timeout=120s

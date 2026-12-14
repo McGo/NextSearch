@@ -11,7 +11,7 @@
 
 services:
   demo-nextcloud:
-    image: nextcloud:31-apache
+    image: nextcloud:35-apache
     environment:
       SQLITE_DATABASE: nextcloud
       NEXTCLOUD_ADMIN_USER: ${DEMO_NEXTCLOUD_ADMIN_USER:-demo}

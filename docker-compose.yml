@@ -155,7 +155,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: postgres:18.4-alpine
+    image: postgres:18.7-alpine
     environment:
       POSTGRES_DB: ${DB_DATABASE:-nextsearch}
       POSTGRES_USER: ${DB_USERNAME:-nextsearch}
@@ -184,11 +184,14 @@ services:
     restart: unless-stopped
 
   meilisearch:
-    image: getmeili/meilisearch:v1.50.0
+    image: getmeili/meilisearch:v1.60.1
     environment:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?MEILI_MASTER_KEY fehlt}
       MEILI_ENV: production
       MEILI_NO_ANALYTICS: "true"
+      # Bringt den Index einer älteren Version beim Start auf den neuen Stand;
+      # ohne das verweigert Meilisearch nach einem Versionswechsel den Dienst.
+      MEILI_UPGRADE_DB: "true"
     volumes:
       - meili_data:/meili_data
     healthcheck:
@@ -200,13 +203,13 @@ services:
 
   # Das -full-Tag bringt Tesseract samt Sprachpaketen mit — kein eigener OCR-Container.
   tika:
-    image: apache/tika:3.3.1.0-full
+    image: apache/tika:3.4.0.0-full
     restart: unless-stopped
 
   # Nur für Vorschaubilder von Office-Dateien. PREVIEW_OFFICE_ENABLED=false
   # macht den Dienst überflüssig.
   gotenberg:
-    image: gotenberg/gotenberg:8.34
+    image: gotenberg/gotenberg:8.40
     command:
       - gotenberg
       - --api-timeout=120s

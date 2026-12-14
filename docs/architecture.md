@@ -75,7 +75,7 @@ The first run to finish also stamps `watched_folders.baseline_at`. That is the l
 
 ## Text extraction
 
-The `apache/tika:3.3.1.0-full` image ships with Tesseract, so a single container covers
+The `apache/tika:3.4.0.0-full` image ships with Tesseract, so a single container covers
 both extraction and OCR.
 
 PDFs first get a pass with `X-Tika-PDFOcrStrategy: no_ocr`. If that yields less than
