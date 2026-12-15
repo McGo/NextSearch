@@ -29,6 +29,27 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.2',
+    date: '2026-12-15',
+    entries: [
+      {
+        kind: 'fixed',
+        de: 'Große Scans haben für die Texterkennung jetzt 15 statt 5 Minuten Zeit. Dafür muss auch die neue docker-compose.yml übernommen werden.',
+        en: 'Text recognition now has 15 minutes for a large scan instead of 5. This also needs the new docker-compose.yml.'
+      },
+      {
+        kind: 'fixed',
+        de: 'Langsame Dokumente werden nicht mehr doppelt verarbeitet.',
+        en: 'Slow documents are no longer processed twice.'
+      },
+      {
+        kind: 'changed',
+        de: 'Was sich nicht lesen lässt, wird in wachsenden Abständen neu versucht, von einer Stunde bis zu einer Woche. Geänderte Dateien kommen sofort dran.',
+        en: 'Whatever cannot be read is tried again at growing intervals, from an hour up to a week. Changed files are tried right away.'
+      }
+    ]
+  },
+  {
     version: '0.9.1',
     date: '2026-12-14',
     entries: [

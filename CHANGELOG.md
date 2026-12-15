@@ -10,6 +10,8 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-15
+
 ### Fixed
 
 - **Large scans no longer fail after five minutes.** Tika stopped at its own limit of 300
@@ -363,6 +365,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.9.2]: https://github.com/McGo/NextSearch/releases/tag/v0.9.2
 [0.9.1]: https://github.com/McGo/NextSearch/releases/tag/v0.9.1
 [0.9.0]: https://github.com/McGo/NextSearch/releases/tag/v0.9.0
 [0.8.2]: https://github.com/McGo/NextSearch/releases/tag/v0.8.2
