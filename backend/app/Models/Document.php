@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'oc_file_id', 'remote_path', 'path_hash', 'name', 'extension', 'mime_type',
     'size', 'remote_modified_at', 'etag', 'text_key', 'preview_key', 'page_count',
     'ocr_used', 'metadata', 'state', 'failure_reason', 'attempts', 'indexed_at',
-    'first_indexed_at', 'vanished_at',
+    'first_indexed_at', 'vanished_at', 'retry_at',
 ])]
 class Document extends Model
 {
@@ -76,6 +76,7 @@ class Document extends Model
             'indexed_at' => 'datetime',
             'first_indexed_at' => 'datetime',
             'vanished_at' => 'datetime',
+            'retry_at' => 'datetime',
             'metadata' => 'array',
             'ocr_used' => 'boolean',
         ];
@@ -139,8 +140,24 @@ class Document extends Model
      */
     public function matchesRemote(?string $etag, int $size): bool
     {
-        return $this->state === self::STATE_INDEXED
-            && $this->etag !== null
+        return $this->state === self::STATE_INDEXED && $this->hasContentOf($etag, $size);
+    }
+
+    /**
+     * Failed, not due again yet, and the file is still the one that failed. A
+     * changed file gets its chance straight away.
+     */
+    public function isWaitingForRetry(?string $etag, int $size): bool
+    {
+        return $this->state === self::STATE_FAILED
+            && $this->retry_at !== null
+            && $this->retry_at->isFuture()
+            && $this->hasContentOf($etag, $size);
+    }
+
+    public function hasContentOf(?string $etag, int $size): bool
+    {
+        return $this->etag !== null
             && $this->etag === $etag
             && $this->size === $size;
     }

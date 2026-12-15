@@ -17,6 +17,9 @@ Images for each release are published to Docker Hub as
   default is 900 seconds. Needs the new `docker-compose.yml` and Docker Compose 2.23.1.
 - **A slow document is no longer processed twice at once.** The queue handed a job to a
   second worker after 90 seconds, even though the first was still busy with it.
+- **Documents that keep failing are no longer processed on every crawl.** After a failed run
+  the document waits for an hour, then two, four and so on, up to a week. A changed file or a
+  full run tries it right away.
 
 ## [0.9.1] — 2026-12-14
 

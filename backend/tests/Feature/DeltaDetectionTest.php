@@ -12,12 +12,14 @@ use App\Services\Nextcloud\PropfindParser;
 use App\Services\Nextcloud\ReadOnlyWebDavClient;
 use App\Services\Search\SearchIndex;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -49,6 +51,59 @@ class DeltaDetectionTest extends TestCase
         ]);
 
         $this->assertFalse($document->matchesRemote('abc', 100));
+    }
+
+    #[Test]
+    public function a_failed_document_waits_until_it_is_due(): void
+    {
+        $this->assertSame(0, $this->crawlFailedDocument('anders', now()->addHour()), 'Not due yet.');
+        $this->assertSame(1, $this->crawlFailedDocument('anders', now()->subMinute()), 'Due again.');
+        $this->assertSame(1, $this->crawlFailedDocument('anders', null), 'Failed before the pause existed.');
+        $this->assertSame(1, $this->crawlFailedDocument('vorher', now()->addHour()), 'The file changed.');
+        $this->assertSame(1, $this->crawlFailedDocument('anders', now()->addHour(), full: true), 'A full run takes everything.');
+    }
+
+    #[Test]
+    public function the_count_starts_over_only_when_the_file_changed(): void
+    {
+        $this->crawlFailedDocument('anders', now()->subMinute());
+        $this->assertSame(6, Document::query()->firstWhere('oc_file_id', '2')->attempts);
+
+        $this->crawlFailedDocument('vorher', now()->subMinute());
+        $this->assertSame(0, Document::query()->firstWhere('oc_file_id', '2')->attempts);
+    }
+
+    #[Test]
+    public function the_pause_grows_with_every_failed_run_up_to_a_week(): void
+    {
+        $this->freezeSecond();
+
+        $folder = $this->folder();
+
+        foreach ([3 => 1, 6 => 2, 9 => 4, 24 => 128, 27 => 168, 477 => 168] as $attempts => $hours) {
+            $document = Document::factory()->for($folder, 'folder')->create([
+                'state' => Document::STATE_FAILED,
+                'attempts' => $attempts,
+            ]);
+
+            (new ProcessDocumentJob($document, $this->runFor($folder)))->failed(new RuntimeException('kaputt'));
+
+            $this->assertEquals(now()->addHours($hours), $document->refresh()->retry_at, "{$attempts} attempts");
+        }
+    }
+
+    #[Test]
+    public function a_job_killed_by_the_worker_leaves_a_failed_document(): void
+    {
+        $folder = $this->folder();
+        $document = Document::factory()->for($folder, 'folder')->create(['state' => Document::STATE_PENDING]);
+
+        (new ProcessDocumentJob($document, $this->runFor($folder)))->failed(new RuntimeException('timed out'));
+
+        $document->refresh();
+        $this->assertSame(Document::STATE_FAILED, $document->state);
+        $this->assertSame('timed out', $document->failure_reason);
+        $this->assertTrue($document->retry_at->isFuture());
     }
 
     #[Test]
@@ -119,6 +174,35 @@ class DeltaDetectionTest extends TestCase
     }
 
     /**
+     * Crawls a folder in which neu.pdf (remote ETag "anders") has failed
+     * before. Returns how many documents were queued for it.
+     */
+    private function crawlFailedDocument(string $knownEtag, ?CarbonInterface $retryAt, bool $full = false): int
+    {
+        Bus::fake([ProcessDocumentJob::class]);
+
+        Document::query()->delete();
+        $folder = WatchedFolder::query()->first() ?? $this->folder();
+        $document = Document::factory()->for($folder, 'folder')->create([
+            'remote_path' => 'Akten/neu.pdf',
+            'path_hash' => Document::hashPath('Akten/neu.pdf'),
+            'oc_file_id' => '2',
+            'etag' => $knownEtag,
+            'size' => 1000,
+            'state' => Document::STATE_FAILED,
+            'attempts' => 6,
+            'retry_at' => $retryAt,
+        ]);
+
+        $this->runCrawl($folder, $this->runFor($folder), $this->multistatus(), full: $full);
+
+        return Bus::dispatched(
+            ProcessDocumentJob::class,
+            fn (ProcessDocumentJob $job) => $job->document->is($document),
+        )->count();
+    }
+
+    /**
      * Username and base URL must match the href values in the test document —
      * otherwise the parser won't strip the path prefix.
      */
@@ -150,6 +234,7 @@ class DeltaDetectionTest extends TestCase
         IndexRun $run,
         string $xml,
         ?SearchIndex $index = null,
+        bool $full = false,
     ): void {
         $dav = new ReadOnlyWebDavClient(
             new PropfindParser,
@@ -158,7 +243,7 @@ class DeltaDetectionTest extends TestCase
 
         $index ??= Mockery::mock(SearchIndex::class)->shouldIgnoreMissing();
 
-        (new CrawlFolderJob($folder, $run))->handle($dav, $index);
+        (new CrawlFolderJob($folder, $run, full: $full))->handle($dav, $index);
     }
 
     private function multistatus(): string

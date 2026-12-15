@@ -31,6 +31,9 @@ class ProcessDocumentJob implements ShouldQueue
 
     public int $timeout = 1800;
 
+    /** The longest pause before a failed document is tried again, in hours. */
+    private const MAX_PAUSE_HOURS = 168;
+
     public function __construct(
         public Document $document,
         public IndexRun $run,
@@ -89,6 +92,8 @@ class ProcessDocumentJob implements ShouldQueue
                 'metadata' => $extraction->metadata,
                 'state' => Document::STATE_INDEXED,
                 'failure_reason' => null,
+                'attempts' => 0,
+                'retry_at' => null,
                 'indexed_at' => now(),
                 'first_indexed_at' => $document->first_indexed_at ?? now(),
             ])->save();
@@ -146,7 +151,38 @@ class ProcessDocumentJob implements ShouldQueue
             'message' => $e->getMessage(),
         ]);
 
+        $this->postpone($e);
+
         $this->run->recordError($this->document->remote_path, $e->getMessage());
         $this->run->settleJob();
+    }
+
+    /**
+     * Sets when the next crawl may try this document again: after one hour,
+     * then two, four and so on, up to a week. Without the pause a file that
+     * cannot be read would be processed on every crawl, forever.
+     */
+    private function postpone(Throwable $e): void
+    {
+        $document = $this->document->fresh();
+
+        if ($document === null) {
+            return;
+        }
+
+        // A job the worker had to kill never reached markFailed().
+        if ($document->state === Document::STATE_PENDING) {
+            $document->state = Document::STATE_FAILED;
+            $document->failure_reason = mb_substr($e->getMessage(), 0, 500);
+            $document->attempts += $this->tries;
+        }
+
+        if ($document->state !== Document::STATE_FAILED) {
+            return;
+        }
+
+        $failedRuns = max(1, intdiv($document->attempts, $this->tries));
+        $document->retry_at = now()->addHours(min(2 ** min($failedRuns - 1, 10), self::MAX_PAUSE_HOURS));
+        $document->save();
     }
 }

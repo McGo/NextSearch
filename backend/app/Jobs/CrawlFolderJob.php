@@ -109,7 +109,8 @@ class CrawlFolderJob implements ShouldQueue
 
         $document = $atPath;
 
-        if (! $this->full && $document?->matchesRemote($entry->etag, $entry->size)) {
+        if (! $this->full && ($document?->matchesRemote($entry->etag, $entry->size)
+            || $document?->isWaitingForRetry($entry->etag, $entry->size))) {
             $this->run->bump('files_skipped');
 
             return;
@@ -137,6 +138,10 @@ class CrawlFolderJob implements ShouldQueue
                 'etag' => $entry->etag,
                 'state' => Document::STATE_PENDING,
                 'failure_reason' => null,
+                'retry_at' => null,
+                // New content, new count. The same content keeps it, so the
+                // pause keeps growing.
+                'attempts' => $document?->hasContentOf($entry->etag, $entry->size) ? $document->attempts : 0,
             ],
         );
 
@@ -232,6 +237,8 @@ class CrawlFolderJob implements ShouldQueue
             'etag' => $entry->etag,
             'state' => Document::STATE_PENDING,
             'failure_reason' => null,
+            'retry_at' => null,
+            'attempts' => $document->hasContentOf($entry->etag, $entry->size) ? $document->attempts : 0,
         ])->save();
 
         $this->run->trackJobs();

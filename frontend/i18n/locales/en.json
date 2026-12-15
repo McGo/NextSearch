@@ -661,7 +661,7 @@
       "host": "Host",
       "folderCount": "Folders",
       "people": "Accounts: {users}, {admins} of them with administrator rights.",
-      "states": "{total} documents in the database, {failed} failed, {skipped} skipped. Skipped means the format is not covered or the file is too large.",
+      "states": "{total} documents in the database, {failed} failed, {skipped} skipped. Skipped means the format is not covered or the file is too large. Whatever fails is tried again after an hour, then at growing intervals of up to a week. If the file changes, it is tried right away.",
       "permissions": "The shares here have nothing to do with the permissions in Nextcloud. Whoever is granted a folder reads its contents in full text and opens the originals — regardless of what Nextcloud itself would allow.",
       "accountsTitle": "Accounts, invitations, disabling",
       "accountsBody": "Creating an account without a password gives you an invitation link. NextSearch sends no mail; you pass the link on yourself. It works once and for {hours} hours, and a new link replaces the old one. For an account that already has a password, the link resets it. A disabled account gets in neither by signing in nor with a key nor through a connected application. Its tags and saved searches are kept.",

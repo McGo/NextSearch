@@ -661,7 +661,7 @@
       "host": "Host",
       "folderCount": "Ordner",
       "people": "Konten: {users}, davon {admins} mit Administratorrechten.",
-      "states": "{total} Dokumente in der Datenbank, {failed} fehlgeschlagen, {skipped} übersprungen. Übersprungen heißt: Format nicht vorgesehen oder Datei zu groß.",
+      "states": "{total} Dokumente in der Datenbank, {failed} fehlgeschlagen, {skipped} übersprungen. Übersprungen heißt: Format nicht vorgesehen oder Datei zu groß. Was fehlschlägt, wird nach einer Stunde noch einmal versucht, danach in wachsenden Abständen bis zu einer Woche. Ändert sich die Datei, kommt sie sofort wieder dran.",
       "permissions": "Die Freigaben hier haben nichts mit den Rechten in der Nextcloud zu tun. Wer einen Ordner freigegeben bekommt, liest dessen Inhalt im Volltext und öffnet die Originale — unabhängig davon, was die Nextcloud selbst erlauben würde.",
       "accountsTitle": "Konten, Einladungen, Deaktivieren",
       "accountsBody": "Wer ein Konto ohne Passwort anlegt, bekommt einen Einladungslink. NextSearch verschickt keine Mails, den Link gibst du selbst weiter. Er gilt einmal und {hours} Stunden lang. Mit einem neuen Link verliert der alte seine Gültigkeit. Für ein Konto mit Passwort setzt der Link das Passwort zurück. Ein deaktiviertes Konto kommt weder über die Anmeldung noch über einen Schlüssel oder eine verbundene Anwendung hinein. Seine Tags und gespeicherten Suchen bleiben erhalten.",

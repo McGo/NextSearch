@@ -76,19 +76,28 @@ existing objects — set it before the first index, or re-index afterwards.
 
 Up to 0.8.2 the bundled object store was MinIO. Its project is archived and the image has
 been withdrawn from Docker Hub, so a fresh install could no longer pull it. An installation
-that still has the image keeps running, but should move:
+that still has the image keeps running, also with newer app and web images: to NextSearch
+both stores are plain S3. So the move does not have to happen together with an update, but
+it should happen.
 
-1. In `.env`, set `AWS_ENDPOINT=http://seaweedfs:8333`. Leave `MINIO_ROOT_USER` and
-   `MINIO_ROOT_PASSWORD` in place for now — the copy signs in to the old store with them.
-2. Copy the objects:
+Have enough free disk space for a second copy of the objects and the new images. Without a
+source checkout you need `docker-compose.yml` and `compose.migrate-minio.yml` from the
+release, and run the two commands behind `make migrate-minio` yourself (see the `Makefile`).
+
+1. Stop the services that write to the store: `docker compose stop worker scheduler`.
+   Otherwise whatever they write during the copy is missing afterwards.
+2. Replace `docker-compose.yml` with the new one. In `.env`, set
+   `AWS_ENDPOINT=http://seaweedfs:8333`. Leave `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`
+   in place for now — the copy signs in to the old store with them.
+3. Copy the objects:
 
    ```
    make migrate-minio
    ```
 
-3. Start the new version with `docker compose up -d`.
+4. Start the new version with `docker compose up -d`.
 
-Skipping step 2 loses what is not rebuilt from Nextcloud, above all an uploaded logo and
+Skipping step 3 loses what is not rebuilt from Nextcloud, above all an uploaded logo and
 the images of instances and folders. Previews and extracted text would come back with a
 full re-index.
 

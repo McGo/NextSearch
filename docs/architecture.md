@@ -187,4 +187,6 @@ counts NULLs as distinct — so the null case needs an index of its own.
 ## Queues
 
 Three separate queues on Redis: `crawl`, `process`, `preview`. The worker serves them in
-that order. Failed jobs are retried three times, with growing backoff.
+that order. Failed jobs are retried three times, with growing backoff. If all
+three fail, the document is left alone for an hour, after the next failed run for two, and so
+on up to a week. A changed file or a full run (`nextsearch:index --full`) tries it right away.
