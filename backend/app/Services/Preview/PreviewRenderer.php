@@ -121,7 +121,6 @@ class PreviewRenderer
             ->connectTimeout(10)
             ->attach('files', fopen($file, 'rb'), 'document.'.$extension)
             ->post(config('nextsearch.preview.office.url').'/forms/libreoffice/convert', [
-                'pdfa' => '',
                 'landscape' => 'false',
             ]);
 

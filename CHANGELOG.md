@@ -10,6 +10,15 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.9.3] — 2026-12-16
+
+### Changed
+
+- **Gotenberg 9.** The bundled service moves from 8.40 to 9.15. Gotenberg 9 rejected the
+  conversion of Office files with status 400 because NextSearch sent the form field `pdfa`,
+  which no longer exists there. The field was empty and is gone; previews work with
+  Gotenberg 8 and 9. Update NextSearch before or together with Gotenberg.
+
 ## [0.9.2] — 2026-12-15
 
 ### Fixed
@@ -365,6 +374,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.9.3]: https://github.com/McGo/NextSearch/releases/tag/v0.9.3
 [0.9.2]: https://github.com/McGo/NextSearch/releases/tag/v0.9.2
 [0.9.1]: https://github.com/McGo/NextSearch/releases/tag/v0.9.1
 [0.9.0]: https://github.com/McGo/NextSearch/releases/tag/v0.9.0

@@ -31,7 +31,7 @@ Yes — all of them, on `linux/amd64` (Unraid's architecture):
 | Redis | `redis:8-alpine` | Community Applications template; often already running |
 | Meilisearch | `getmeili/meilisearch` | Community Applications template |
 | Tika | `apache/tika:3.4.0.0-full` | used by the official Unraid Paperless-ngx guide |
-| Gotenberg | `gotenberg/gotenberg:8` | used by the official Unraid Paperless-ngx guide |
+| Gotenberg | `gotenberg/gotenberg:9` | version 8 works too and is used by the official Unraid Paperless-ngx guide |
 | S3 | `chrislusf/seaweedfs` | bundled in the stack below — or point at external S3 |
 
 The `apache/tika` `-full` tag carries Tesseract and its language packs, so OCR
@@ -169,7 +169,7 @@ These three are NextSearch-specific for most people. Two ways to run them:
   `MEILI_ENV=production`. Point `MEILISEARCH_HOST` at `http://<host>:7700`.
 - **Tika** — add a container from `apache/tika:3.4.0.0-full`, port `9998`. Point
   `TIKA_URL` at `http://<host>:9998`.
-- **Gotenberg** — add a container from `gotenberg/gotenberg:8`, port `3000`.
+- **Gotenberg** — add a container from `gotenberg/gotenberg:9` (8 works too), port `3000`.
   Point `GOTENBERG_URL` at `http://<host>:3000`. Skip it if Office previews are
   off.
 
@@ -198,7 +198,7 @@ their service names (`http://meilisearch:7700`, `http://tika:9998`,
     restart: unless-stopped
 
   gotenberg:
-    image: gotenberg/gotenberg:8.40
+    image: gotenberg/gotenberg:9.15
     command:
       - gotenberg
       - --api-timeout=120s

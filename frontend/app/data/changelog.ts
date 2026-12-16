@@ -29,6 +29,17 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.3',
+    date: '2026-12-16',
+    entries: [
+      {
+        kind: 'changed',
+        de: 'Vorschaubilder von Office-Dateien laufen jetzt auch mit Gotenberg 9. Die mitgelieferte Version ist 9.15.',
+        en: 'Previews of Office files now work with Gotenberg 9 as well. The bundled version is 9.15.'
+      }
+    ]
+  },
+  {
     version: '0.9.2',
     date: '2026-12-15',
     entries: [

@@ -230,7 +230,7 @@ services:
   # Nur für Vorschaubilder von Office-Dateien. PREVIEW_OFFICE_ENABLED=false
   # macht den Dienst überflüssig.
   gotenberg:
-    image: gotenberg/gotenberg:8.40
+    image: gotenberg/gotenberg:9.15
     command:
       - gotenberg
       - --api-timeout=120s
