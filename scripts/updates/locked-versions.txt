@@ -1,0 +1,28 @@
+# Versions the nightly updates hold back.
+#
+# Columns: area, package, line. New versions are only taken within the line.
+# With 0.x the second number counts as well, because every 0.x may break.
+# "fixed" means the script does not touch the entry at all. To release a
+# package, delete its line.
+
+# ESLint and vue-tsc do not run with TypeScript 7.
+frontend  typescript                6
+# Belongs to the Node version in docker/web/Dockerfile.
+frontend  @types/node               24
+
+# A new line is a decision, not an update.
+images    mirkohaaser/php           8.5
+images    node                      24
+images    redis                     8
+# A new major needs a data migration.
+images    postgres                  18
+# Start command and presets belong to the version, an external configuration
+# repeats them.
+images    apache/tika               fixed
+# An external configuration names the version as well, and version 9 broke the
+# previews once.
+images    gotenberg/gotenberg       fixed
+# Converts the index on start, and the server can be a shared one.
+images    getmeili/meilisearch      fixed
+# Holds data, and no test starts it.
+images    chrislusf/seaweedfs       fixed
