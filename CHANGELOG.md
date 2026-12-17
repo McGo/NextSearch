@@ -10,6 +10,15 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+### Security
+
+- All Composer packages are up to date. `symfony/http-foundation` 8.2.2 closes
+  CVE-2026-149603, which can be reached before signing in. An update is recommended.
+
+### Changed
+
+- The interface packages are up to date within their versions.
+
 ## [0.10.0] — 2026-12-17
 
 ### Changed
