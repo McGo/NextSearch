@@ -247,7 +247,7 @@ function runStateLabel(state: IndexRun['state']): string {
                 size="sm"
                 variant="subtle"
                 :color="status.services.tika ? 'success' : 'error'"
-                :label="status.services.tika ? t('admin.status.reachable') : t('admin.status.unreachable')"
+                :label="status.services.tika ? t('admin.status.ready') : t('admin.status.notReady')"
               />
             </p>
             <UButton

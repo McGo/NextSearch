@@ -10,6 +10,26 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+### Changed
+
+- **Tika 4.** The bundled service moves from 3.4.0 to 4.3.0. NextSearch and Tika have to be
+  updated together: this version needs Tika 4 with the presets from the new
+  `docker-compose.yml`, and an older NextSearch must not meet Tika 4, it would store bad
+  texts. A re-index is not needed.
+- **A wrong or missing Tika no longer costs any text.** Before every document Tika has to read
+  a small known file correctly. Otherwise the document waits, without using up its attempts,
+  and the status page shows Tika as not ready.
+- **NextSearch detects the language itself**, offline, since Tika 4 no longer does. What the
+  file states still comes first. Scans now get the language of their recognised text instead of
+  always English. Very short texts, number tables and Chinese texts stay without a language.
+- Numbered lists in Word files now carry their numbers in the text.
+- Each worker gets its own parser process in Tika with up to 768 MB of heap.
+
+### Fixed
+
+- When Tika fails to deliver the metadata, the document is tried again. It used to be indexed
+  without title, sender and recipient.
+
 ## [0.9.3] — 2026-12-16
 
 ### Changed

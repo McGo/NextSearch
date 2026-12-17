@@ -30,7 +30,7 @@ Yes — all of them, on `linux/amd64` (Unraid's architecture):
 | Postgres | `postgres:18-alpine` | Community Applications template; often already running |
 | Redis | `redis:8-alpine` | Community Applications template; often already running |
 | Meilisearch | `getmeili/meilisearch` | Community Applications template |
-| Tika | `apache/tika:3.4.0.0-full` | used by the official Unraid Paperless-ngx guide |
+| Tika | `apache/tika:4.3.0-1-full` | needs its configuration file from this repository, see below |
 | Gotenberg | `gotenberg/gotenberg:9` | version 8 works too and is used by the official Unraid Paperless-ngx guide |
 | S3 | `chrislusf/seaweedfs` | bundled in the stack below — or point at external S3 |
 
@@ -167,14 +167,17 @@ These three are NextSearch-specific for most people. Two ways to run them:
 
 - **Meilisearch** — install the template, set `MEILI_MASTER_KEY`, and use
   `MEILI_ENV=production`. Point `MEILISEARCH_HOST` at `http://<host>:7700`.
-- **Tika** — add a container from `apache/tika:3.4.0.0-full`, port `9998`. Point
-  `TIKA_URL` at `http://<host>:9998`.
+- **Tika** — add a container from `apache/tika:4.3.0-1-full`, port `9998`. Save the JSON
+  under `configs.tika_config` in [docker-compose.yml](../docker-compose.yml) as
+  `tika-config.json`, with numbers in place of the `${…}` variables, mount it to
+  `/tika-config.json` and set the arguments to `-c /tika-config.json`. Without that file
+  NextSearch indexes nothing. Point `TIKA_URL` at `http://<host>:9998`.
 - **Gotenberg** — add a container from `gotenberg/gotenberg:9` (8 works too), port `3000`.
   Point `GOTENBERG_URL` at `http://<host>:3000`. Skip it if Office previews are
   off.
 
-If you already run Paperless-ngx, its Tika and Gotenberg containers work for
-NextSearch too — just point the two URLs at them.
+If you already run Paperless-ngx, its Gotenberg container works for NextSearch too. Its
+Tika does not: NextSearch needs version 4 with its own presets.
 
 **Or bundle them into the same stack**, if you'd rather not manage them
 separately. Add these services to the compose above and point the app's URLs at
@@ -194,7 +197,11 @@ their service names (`http://meilisearch:7700`, `http://tika:9998`,
     restart: unless-stopped
 
   tika:
-    image: apache/tika:3.4.0.0-full
+    image: apache/tika:4.3.0-1-full
+    command: ["-c", "/tika-config.json"]
+    volumes:
+      # The JSON under configs.tika_config in docker-compose.yml, see above.
+      - /mnt/user/appdata/nextsearch/tika-config.json:/tika-config.json:ro
     restart: unless-stopped
 
   gotenberg:

@@ -63,6 +63,30 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+  extraction:
+    name: Text extraction
+    runs-on: ubuntu-latest
+    env:
+      # Compose asks for them; only Tika is started.
+      APP_KEY: unused
+      MEILI_MASTER_KEY: unused
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dependencies
+        run: |
+          docker run --rm -v "$PWD/backend:/app" -w /app -e COMPOSER_HOME=/tmp \
+            mirkohaaser/php:8.5.13-nginx composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Start Tika
+        run: |
+          docker compose up -d tika
+          timeout 90 sh -c 'until docker compose exec -T tika wget -qO- http://localhost:9998/version; do sleep 2; done'
+
+      - name: Real files through the real Tika
+        run: make check-tika
+
   images:
     name: Build images
     runs-on: ubuntu-latest

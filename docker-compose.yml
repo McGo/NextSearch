@@ -205,26 +205,23 @@ services:
     restart: unless-stopped
 
   # Das -full-Tag bringt Tesseract samt Sprachpaketen mit — kein eigener OCR-Container.
+  # Version, Presets in tika_config und TikaClient gehören zusammen: nur in einem
+  # Schritt ändern. Passen sie nicht zueinander, warten die Dokumente.
   tika:
-    image: apache/tika:3.4.0.0-full
-    # Tika parst in einem Kindprozess. Wird der hart beendet (Zeitüberschreitung,
-    # Speichermangel), bleiben seine Dateien in /tmp liegen, auch über einen
-    # Neustart hinweg. Deshalb: beim Start leeren, danach alle 10 Minuten löschen,
-    # was älter als eine Stunde ist. Die Statusdatei *-server-forked-* muss
-    # bleiben, ohne sie beendet sich Tika. Die java-Zeile ist der Entrypoint des
-    # Images und beim Versionswechsel mit ihm abzugleichen.
+    image: apache/tika:4.3.0-1-full@sha256:e1355a6497d8250d76e62ec7e71eb9e48f3c6a713b2130a5ca1dd85c61a30aff
+    # Wird ein Parser-Prozess hart beendet (Zeitüberschreitung, Speichermangel),
+    # bleiben seine Dateien in /tmp liegen, auch über einen Neustart hinweg.
+    # Deshalb beim Start leeren. Die java-Zeile ist der Entrypoint des Images
+    # und beim Versionswechsel mit ihm abzugleichen.
     entrypoint:
       - /bin/sh
       - -c
       - |
         find /tmp -mindepth 1 -delete
-        while sleep 600; do
-          find /tmp -mindepth 1 -mmin +60 ! -name 'apache-tika-server-forked-*' -delete
-        done 2>/dev/null &
-        exec java -cp "/tika-server-standard-$${TIKA_VERSION}.jar:/tika-extras/*" org.apache.tika.server.core.TikaServerCli -h 0.0.0.0 -c /tika-config.xml
+        exec java -Dtika.plugins.extraRoots=/tika-plugins -cp "/opt/tika-server/*:/opt/tika-server/lib/*:/tika-extras/*" org.apache.tika.server.core.TikaServerCli -h 0.0.0.0 -c /tika-config.json
     configs:
       - source: tika_config
-        target: /tika-config.xml
+        target: /tika-config.json
     restart: unless-stopped
 
   # Nur für Vorschaubilder von Office-Dateien. PREVIEW_OFFICE_ENABLED=false
@@ -266,14 +263,38 @@ services:
     restart: unless-stopped
 
 configs:
-  # Tika bricht von sich aus nach 300 s ab, egal wie lange der Client wartet.
-  # Das Limit folgt deshalb TIKA_TIMEOUT.
+  # TikaClient ruft diese Presets beim Namen auf und prüft, was sie liefern.
+  # Einstellungen je Anfrage ignoriert Tika 4, Sprachen und Zeitlimits stehen
+  # deshalb hier. Jeder Worker bekommt einen eigenen Parser-Prozess mit bis zu
+  # 768 MB Heap. Nach einer Änderung nur an dieser Stelle:
+  # docker compose up -d --force-recreate tika
   tika_config:
     content: |
-      <?xml version="1.0" encoding="UTF-8"?>
-      <properties><server><params>
-        <taskTimeoutMillis>${TIKA_TIMEOUT:-900}000</taskTimeoutMillis>
-      </params></server></properties>
+      {
+        "server": { "endpoints": ["tika", "version"] },
+        "parse-context": {
+          "timeout-limits": {
+            "totalTaskTimeoutMillis": ${TIKA_TIMEOUT:-900}000,
+            "progressTimeoutMillis": ${TIKA_TIMEOUT:-900}000
+          }
+        },
+        "pipes": {
+          "numClients": ${WORKER_REPLICAS:-2},
+          "maxWaitForClientMillis": ${TIKA_TIMEOUT:-900}000,
+          "forkedJvmArgs": ["-Xmx768m"]
+        },
+        "presets": {
+          "text": {
+            "pages": { "text": "EXTRACT" },
+            "text-recognizers": { "enabled": false },
+            "pdf-parser": { "markedContent": { "strategy": "NONE" } }
+          },
+          "ocr": {
+            "pages": { "text": "OCR" },
+            "tesseract-ocr-parser": { "language": "${TIKA_OCR_LANGUAGES:-deu+eng}" }
+          }
+        }
+      }
 
 volumes:
   postgres_data:

@@ -19,7 +19,7 @@ class StatusCommand extends Command
     public function handle(SearchIndex $index, TikaClient $tika): int
     {
         $this->components->twoColumnDetail('<fg=gray>Service</>', '<fg=gray>State</>');
-        $this->components->twoColumnDetail('Tika', $tika->isReachable() ? '<fg=green>reachable</>' : '<fg=red>unreachable</>');
+        $this->components->twoColumnDetail('Tika', $tika->isReady() ? '<fg=green>ready</>' : '<fg=red>not ready</>');
         $this->components->twoColumnDetail('Search index', number_format((float) ($index->stats()['numberOfDocuments'] ?? 0), 0, ',', '.').' documents');
 
         foreach (['crawl', 'process', 'preview'] as $queue) {

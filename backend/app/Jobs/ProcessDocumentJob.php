@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Document;
 use App\Models\IndexRun;
+use App\Services\Extraction\TextServiceNotReadyException;
 use App\Services\Extraction\TikaClient;
 use App\Services\Nextcloud\ReadOnlyWebDavClient;
 use App\Services\Preview\PreviewRenderer;
@@ -34,6 +35,9 @@ class ProcessDocumentJob implements ShouldQueue
     /** The longest pause before a failed document is tried again, in hours. */
     private const MAX_PAUSE_HOURS = 168;
 
+    /** The pause before a document is tried again that found no usable Tika, in minutes. */
+    private const TEXT_SERVICE_PAUSE_MINUTES = 10;
+
     public function __construct(
         public Document $document,
         public IndexRun $run,
@@ -61,6 +65,8 @@ class ProcessDocumentJob implements ShouldQueue
         $tempFile = tempnam(sys_get_temp_dir(), 'nextsearch-');
 
         try {
+            $tika->ensureReady();
+
             $dav->downloadTo($document->instance, $document->remote_path, $tempFile);
 
             $extraction = $tika->extract($tempFile, $document->mime_type);
@@ -110,6 +116,8 @@ class ProcessDocumentJob implements ShouldQueue
             // takes over once all attempts are used up — otherwise the counter
             // would drop per retry.
             $this->run->settleJob();
+        } catch (TextServiceNotReadyException $e) {
+            $this->waitForTextService($document, $e);
         } catch (Throwable $e) {
             $this->markFailed($document, $e);
 
@@ -133,6 +141,28 @@ class ProcessDocumentJob implements ShouldQueue
         Storage::disk((string) config('nextsearch.preview.disk'))->put($key, $text);
 
         return $key;
+    }
+
+    /**
+     * Not the document's fault, so it keeps its attempts and the pause does not
+     * grow. One of the next crawls takes it up again; nothing is stored until
+     * then, and what an earlier run indexed stays as it is.
+     */
+    private function waitForTextService(Document $document, TextServiceNotReadyException $e): void
+    {
+        Log::error('Document waits for Tika', [
+            'document' => $document->uuid,
+            'message' => $e->getMessage(),
+        ]);
+
+        $document->forceFill([
+            'state' => Document::STATE_FAILED,
+            'failure_reason' => mb_substr($e->getMessage(), 0, 500),
+            'retry_at' => now()->addMinutes(self::TEXT_SERVICE_PAUSE_MINUTES),
+        ])->save();
+
+        $this->run->recordError($document->remote_path, $e->getMessage());
+        $this->run->settleJob();
     }
 
     private function markFailed(Document $document, Throwable $e): void
