@@ -17,6 +17,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Http;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -104,6 +105,40 @@ class DeltaDetectionTest extends TestCase
         $this->assertSame(Document::STATE_FAILED, $document->state);
         $this->assertSame('timed out', $document->failure_reason);
         $this->assertTrue($document->retry_at->isFuture());
+    }
+
+    #[Test]
+    public function without_a_usable_tika_a_document_waits_and_keeps_what_it_has(): void
+    {
+        $this->freezeSecond();
+        Http::fake(['*' => Http::response('', 404)]);
+
+        $folder = $this->folder();
+        $run = $this->runFor($folder);
+        $document = Document::factory()->for($folder, 'folder')->create([
+            'state' => Document::STATE_PENDING,
+            'attempts' => 2,
+            'text_key' => 'texts/alt.txt',
+            'metadata' => ['language' => 'de'],
+        ]);
+
+        // Neither the file nor the index is touched.
+        $this->mock(ReadOnlyWebDavClient::class)->shouldNotReceive('downloadTo');
+        $this->mock(SearchIndex::class)->shouldNotReceive('upsert');
+
+        $this->app->call([new ProcessDocumentJob($document, $run), 'handle']);
+
+        $document->refresh();
+        $this->assertSame(Document::STATE_FAILED, $document->state);
+        $this->assertStringContainsString('NextSearch needs Tika 4', $document->failure_reason);
+        $this->assertSame(2, $document->attempts);
+        $this->assertEquals(now()->addMinutes(10), $document->retry_at);
+        $this->assertSame('texts/alt.txt', $document->text_key);
+        $this->assertSame(['language' => 'de'], $document->metadata);
+
+        $run->refresh();
+        $this->assertSame(1, $run->files_failed);
+        $this->assertSame(IndexRun::STATE_COMPLETED, $run->state);
     }
 
     #[Test]

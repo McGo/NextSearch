@@ -14,6 +14,12 @@ RUN composer install \
       --prefer-dist \
       --no-interaction
 
+# The language detector ships its tables in four sizes and two formats, 170 MB
+# in all. LanguageDetector reads the medium one, 6 MB.
+RUN cd vendor/nitotm/efficient-language-detector/resources/ngrams \
+ && find . -type f ! -path './blob/medium.*' -delete \
+ && test -s blob/medium.data.php
+
 COPY backend/ ./
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 

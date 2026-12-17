@@ -28,6 +28,10 @@ started needlessly. Remove (or comment out) that service's block in
 itself — `app`, `web`, `worker`, `scheduler` — plus `tika` and, if previews
 are on, `gotenberg`.
 
+`tika` is best kept as it is. Its version, the presets in `tika_config` and NextSearch belong
+together. With your own compose file, take over the service and its configuration whenever
+you update; until both fit, documents wait and the status page shows Tika as not ready.
+
 Redis, Meilisearch and SeaweedFS have no published port by design; an external
 Redis or Meilisearch must be reachable from the application containers over the
 network you run them on.

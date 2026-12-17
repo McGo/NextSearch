@@ -56,6 +56,13 @@ test: ## Backend- und Frontend-Tests
 	$(COMPOSE) exec -T app php artisan test
 	cd frontend && npm run test -- --run
 
+.PHONY: check-tika
+check-tika: ## Textextraktion gegen das laufende Tika prüfen
+	docker run --rm --platform linux/amd64 \
+	  --network $$(docker inspect -f '{{range $$name, $$_ := .NetworkSettings.Networks}}{{$$name}}{{end}}' $$($(COMPOSE) ps -q tika)) \
+	  -e TIKA_CONTRACT_URL=http://tika:9998 -v "$(CURDIR)/backend:/app" -w /app \
+	  $(PHP_IMAGE) php artisan test --filter=TikaContractTest
+
 .PHONY: lint
 lint: ## Statische Prüfungen
 	$(COMPOSE) exec -T app ./vendor/bin/pint --test

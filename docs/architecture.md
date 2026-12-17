@@ -45,7 +45,7 @@ middleware rather than the `/api` proxy — see [mcp.md](mcp.md).
    same tags, only the location changes. If the content did not change on the way, the
    index entry is patched or rebuilt from the stored text, without a trip through Tika.
 4. That job downloads the file via `GET` into a temporary file, sends it to **Tika**
-   (`PUT /tika` for text, `PUT /meta` for metadata), renders the preview image, stores the
+   (`PUT /tika/preset/…`, once for text and once for metadata), renders the preview image, stores the
    full text in object storage, and writes the document into **Meilisearch**.
 5. Files that no longer appear in their directory leave the index at once, but their rows
    stay behind as *vanished* (`documents.vanished_at`), invisible to everything except the
@@ -75,13 +75,28 @@ The first run to finish also stamps `watched_folders.baseline_at`. That is the l
 
 ## Text extraction
 
-The `apache/tika:3.4.0.0-full` image ships with Tesseract, so a single container covers
-both extraction and OCR.
+The `apache/tika:4.3.0-1-full` image ships with Tesseract, so a single container covers
+both extraction and OCR. How a file is read is set by two presets in Tika's configuration
+(`tika_config` in `docker-compose.yml`), which `TikaClient` calls by name.
 
-PDFs first get a pass with `X-Tika-PDFOcrStrategy: no_ocr`. If that yields less than
+PDFs first get a pass with the preset `text`, which never runs OCR. If that yields less than
 `nextsearch.tika.ocr.min_characters`, the document has no text layer and is processed a
-second time with `ocr_only`. Only if that produces more text is it kept, and `ocr_used`
+second time with the preset `ocr`. Only if that produces more text is it kept, and `ocr_used`
 is set — the interface then flags that recognition errors are possible.
+
+A Tika with other settings or of another version still returns a text, only a bad one:
+Markdown in it, or umlauts read by an English OCR. So before every document the preset has to
+read a small known file (`backend/resources/extraction/probe.pdf`) correctly. If it does not,
+or if Tika is away, nothing is stored. The document keeps what an earlier run found, is marked
+as failed with the reason, uses up none of its attempts, and one of the next crawls takes it up
+again, after ten minutes at the earliest. The status page shows Tika as not ready.
+
+`make check-tika` sends real files through the running Tika; the CI does the same.
+
+The language of a document is what the file itself states. Without such a statement
+`LanguageDetector` derives it from the text, offline, with
+[ELD](https://github.com/nitotm/efficient-language-detector). Too little text, tables of
+numbers or garbage from a bad scan leave the field empty.
 
 ## Preview images
 

@@ -159,6 +159,7 @@ class AutoTagTest extends TestCase
         $dav->shouldReceive('downloadTo')->andReturn(0);
 
         $tika = Mockery::mock(TikaClient::class);
+        $tika->shouldReceive('ensureReady');
         $tika->shouldReceive('extract')->andReturn(new ExtractionResult('Rechnung über Dachziegel.'));
 
         $previews = Mockery::mock(PreviewRenderer::class);

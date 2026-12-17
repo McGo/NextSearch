@@ -15,6 +15,7 @@
         "league/commonmark": "^2.8",
         "league/flysystem-aws-s3-v3": "^3.35",
         "meilisearch/meilisearch-php": "^1.16",
+        "nitotm/efficient-language-detector": "^3.2",
         "pragmarx/google2fa": "^9.0",
         "predis/predis": "^3.5"
     },

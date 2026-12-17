@@ -272,8 +272,8 @@
       "searchIndex": "Search index",
       "documents": "documents",
       "extraction": "Text extraction",
-      "reachable": "reachable",
-      "unreachable": "unreachable",
+      "ready": "ready",
+      "notReady": "not ready",
       "queue": "Queue {name}",
       "docState": {
         "pending": "pending",

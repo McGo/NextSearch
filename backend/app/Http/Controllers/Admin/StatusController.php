@@ -50,7 +50,7 @@ class StatusController extends Controller
                 'process' => Queue::size('process'),
             ],
             'services' => [
-                'tika' => $tika->isReachable(),
+                'tika' => $tika->isReady(),
                 'search' => $index->stats(),
             ],
         ]);

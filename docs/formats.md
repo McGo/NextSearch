@@ -53,7 +53,9 @@ of processing — a scanned page takes one to several seconds depending on resol
 - `TIKA_OCR_ENABLED=false` turns it off. Scanned PDFs then stay in the index without text;
   they remain findable only by file name and path.
 - `TIKA_OCR_LANGUAGES` controls the language models, default `deu+eng`. For more codes see
-  the Tesseract documentation; the `-full` image ships with the common language packs.
+  the Tesseract documentation; the `-full` image ships with German, English, French, Italian,
+  Spanish and Japanese. Tika reads the setting on start:
+  `docker compose up -d --force-recreate tika`.
 
 Matches whose text came from OCR are flagged as such in the result list and the detail
 view. Recognition errors are normal, particularly with poor originals.

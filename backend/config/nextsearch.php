@@ -68,6 +68,7 @@ return [
         'timeout' => (int) env('TIKA_TIMEOUT', 900),
         'ocr' => [
             'enabled' => filter_var(env('TIKA_OCR_ENABLED', true), FILTER_VALIDATE_BOOL),
+            // Set in Tika's configuration. Here it only says what to check.
             'languages' => (string) env('TIKA_OCR_LANGUAGES', 'deu+eng'),
             // Fewer characters than this counts as "no usable text layer".
             'min_characters' => 64,

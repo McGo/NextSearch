@@ -216,6 +216,9 @@ More workers for large collections:
 WORKER_REPLICAS=6 docker compose up -d
 ```
 
+Every worker also gets a parser process in Tika, which takes up to 1 GB. Recreate Tika after
+changing the number: `docker compose up -d --force-recreate tika`.
+
 Text extraction is the bottleneck, especially with OCR. If you don't need it, set
 `TIKA_OCR_ENABLED=false` — scanned PDFs then stay in the index without their text.
 
