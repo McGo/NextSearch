@@ -191,7 +191,8 @@ More in [docs/architecture.md](docs/architecture.md); format coverage in
 external Postgres, Redis or S3, and moving a setup onto a server:
 [docs/hosting.md](docs/hosting.md). Running it on Unraid as two containers
 against your existing services: [docs/unraid.md](docs/unraid.md). Release
-history in [CHANGELOG.md](CHANGELOG.md).
+history in [CHANGELOG.md](CHANGELOG.md), concepts and planned work in
+[docs/concept/00-overview.md](docs/concept/00-overview.md).
 
 ## Operating
 
