@@ -29,6 +29,32 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10.0',
+    date: '2026-12-17',
+    entries: [
+      {
+        kind: 'changed',
+        de: 'Texte liest jetzt Tika 4. NextSearch und Tika müssen gemeinsam aktualisiert werden, dafür auch die neue docker-compose.yml übernehmen.',
+        en: 'Text is now read by Tika 4. NextSearch and Tika have to be updated together, which also needs the new docker-compose.yml.'
+      },
+      {
+        kind: 'changed',
+        de: 'Ist Tika nicht erreichbar oder falsch eingerichtet, warten die Dokumente. Es werden keine schlechten Texte gespeichert, und die Statusseite zeigt Tika als nicht bereit.',
+        en: 'When Tika is away or set up wrongly, documents wait. No bad texts are stored, and the status page shows Tika as not ready.'
+      },
+      {
+        kind: 'changed',
+        de: 'Die Sprache eines Dokuments erkennt NextSearch jetzt selbst. Bei Scans stimmt sie damit auch, sehr kurze Texte bleiben ohne Angabe.',
+        en: 'NextSearch now detects the language of a document itself. This makes it right for scans too; very short texts are left without one.'
+      },
+      {
+        kind: 'fixed',
+        de: 'E-Mails werden nicht mehr ohne Absender und Empfänger aufgenommen, wenn Tika die Angaben nicht liefert. Sie werden neu versucht.',
+        en: 'Emails are no longer indexed without sender and recipient when Tika fails to deliver them. They are tried again.'
+      }
+    ]
+  },
+  {
     version: '0.9.3',
     date: '2026-12-16',
     entries: [

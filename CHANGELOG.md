@@ -10,6 +10,8 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-17
+
 ### Changed
 
 - **Tika 4.** The bundled service moves from 3.4.0 to 4.3.0. NextSearch and Tika have to be
@@ -394,6 +396,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.10.0]: https://github.com/McGo/NextSearch/releases/tag/v0.10.0
 [0.9.3]: https://github.com/McGo/NextSearch/releases/tag/v0.9.3
 [0.9.2]: https://github.com/McGo/NextSearch/releases/tag/v0.9.2
 [0.9.1]: https://github.com/McGo/NextSearch/releases/tag/v0.9.1
