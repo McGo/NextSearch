@@ -29,6 +29,17 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10.1',
+    date: '2026-12-18',
+    entries: [
+      {
+        kind: 'changed',
+        de: 'Sicherheitsupdate: NextSearch läuft jetzt mit PHP 8.5.14.',
+        en: 'Security update: NextSearch now runs on PHP 8.5.14.'
+      }
+    ]
+  },
+  {
     version: '0.10.0',
     date: '2026-12-17',
     entries: [

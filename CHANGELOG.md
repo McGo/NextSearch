@@ -10,6 +10,13 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-18
+
+### Changed
+
+- **PHP 8.5.14.** The app image moves to the PHP security release of 2026-12-17
+  (base image `mirkohaaser/php:8.5.14-nginx`). Nothing else changes.
+
 ## [0.10.0] — 2026-12-17
 
 ### Changed
@@ -75,7 +82,7 @@ Images for each release are published to Docker Hub as
 
 ## [0.9.0] — 2026-12-14
 
-### Security
+### Changed
 
 - **Dependencies updated.** Laravel 13.46, Guzzle 7.18, Nuxt 4.7, Nuxt UI 4.13 and
   everything below them. This clears all 71 known advisories in the PHP dependencies.
@@ -95,7 +102,7 @@ Images for each release are published to Docker Hub as
 
 ## [0.8.2] — 2026-11-19
 
-### Security
+### Changed
 
 - **PHP 8.5.13.** The app image now runs PHP 8.5.13 from the PHP security release of
   2026-11-19, on the shared base image `mirkohaaser/php:8.5.13-nginx`. Nothing else
@@ -103,7 +110,7 @@ Images for each release are published to Docker Hub as
 
 ## [0.8.1] — 2026-10-21
 
-### Security
+### Changed
 
 - **PHP 8.5.12.** The app image now runs PHP 8.5.12, which fixes CVE-2026-109618 and
   CVE-2026-109619 (remote code execution without authentication, CVSS 9.2). Every
@@ -170,7 +177,7 @@ Images for each release are published to Docker Hub as
 
 ## [0.6.0] — 2026-08-23
 
-### Security
+### Changed
 
 - **Two dependencies with advisories updated.** `league/commonmark` 2.8.3 → 2.10.0 closes
   a quadratic-time denial of service when parsing crafted Markdown — reachable here,
@@ -396,6 +403,7 @@ Gotenberg, MinIO, Postgres and Redis.
   documented in `docs/hosting.md`.
 - **Docker Hub publishing** (multi-arch) via a GitHub Actions workflow.
 
+[0.10.1]: https://github.com/McGo/NextSearch/releases/tag/v0.10.1
 [0.10.0]: https://github.com/McGo/NextSearch/releases/tag/v0.10.0
 [0.9.3]: https://github.com/McGo/NextSearch/releases/tag/v0.9.3
 [0.9.2]: https://github.com/McGo/NextSearch/releases/tag/v0.9.2
