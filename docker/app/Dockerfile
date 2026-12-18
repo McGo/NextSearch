@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Same image as the runtime (it ships composer), so dependencies are resolved
 # against the PHP version and extensions they later run on.
-FROM mirkohaaser/php:8.5.13-nginx AS vendor
+FROM mirkohaaser/php:8.5.14-nginx AS vendor
 
 WORKDIR /app
 COPY backend/composer.json backend/composer.lock ./
@@ -30,7 +30,7 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 # every extension NextSearch needs (pdo_pgsql, pgsql, redis, intl, zip, bcmath,
 # gd, exif, pcntl, opcache, sockets) plus supervisor, curl and su-exec.
 # Source: https://hub.docker.com/r/mirkohaaser/php
-FROM mirkohaaser/php:8.5.13-nginx AS runtime
+FROM mirkohaaser/php:8.5.14-nginx AS runtime
 
 # poppler-utils renders PDF pages to images (pdftoppm) and provides pdfinfo.
 RUN apk add --no-cache poppler-utils

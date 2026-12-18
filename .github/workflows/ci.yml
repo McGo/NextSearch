@@ -10,7 +10,7 @@ jobs:
     name: Backend
     runs-on: ubuntu-latest
     # The image the app ships on — keep in step with docker/app/Dockerfile.
-    container: mirkohaaser/php:8.5.13-nginx
+    container: mirkohaaser/php:8.5.14-nginx
 
     steps:
       - uses: actions/checkout@v7
@@ -77,7 +77,7 @@ jobs:
       - name: Dependencies
         run: |
           docker run --rm -v "$PWD/backend:/app" -w /app -e COMPOSER_HOME=/tmp \
-            mirkohaaser/php:8.5.13-nginx composer install --prefer-dist --no-interaction --no-progress
+            mirkohaaser/php:8.5.14-nginx composer install --prefer-dist --no-interaction --no-progress
 
       - name: Start Tika
         run: |

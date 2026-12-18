@@ -1,7 +1,7 @@
 COMPOSE      := docker compose
 COMPOSE_DEMO := docker compose -f docker-compose.yml -f compose.demo.yml
 COMPOSE_MINIO := docker compose -f docker-compose.yml -f compose.migrate-minio.yml
-PHP_IMAGE    := mirkohaaser/php:8.5.13-nginx
+PHP_IMAGE    := mirkohaaser/php:8.5.14-nginx
 
 .DEFAULT_GOAL := help
 
