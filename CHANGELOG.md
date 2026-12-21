@@ -10,6 +10,8 @@ Images for each release are published to Docker Hub as
 
 ## [Unreleased]
 
+## [0.10.2] — 2026-12-21
+
 ### Security
 
 - All Composer packages are up to date. `symfony/http-foundation` 8.2.2 closes

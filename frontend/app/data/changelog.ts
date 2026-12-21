@@ -29,6 +29,17 @@ export interface Release {
 /** Newest first — that is the order the page shows them in. */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10.2',
+    date: '2026-12-21',
+    entries: [
+      {
+        kind: 'changed',
+        de: 'Sicherheitsupdate: Alle Pakete sind auf dem neuesten Stand. Damit ist die Lücke CVE-2026-149603 geschlossen, die schon vor der Anmeldung erreichbar war.',
+        en: 'Security update: all packages are up to date. This closes CVE-2026-149603, which could be reached before signing in.'
+      }
+    ]
+  },
+  {
     version: '0.10.1',
     date: '2026-12-18',
     entries: [
