@@ -44,3 +44,18 @@ Three faults came up while the concepts were written. Each was reproduced on 202
   - [ ] The cleared run no longer shows as running on the status page.
   - [ ] A test covers the case.
 - **Files:** `backend/app/Http/Controllers/Admin/QueueController.php`, `backend/tests/Feature/QueueClearTest.php`
+
+### [E-10.04] Deleting leaves no text and no preview in storage
+- **Status:** open
+- **Priority:** high
+- **Status note:** Not started, no branch, no merge request. Approved by Mirko on 2026-12-17.
+- **Source:** Code review on 2026-12-17. `PreviewRenderer::delete()` is not called anywhere, and nothing deletes the extracted text under `texts/`.
+- **Concept:** [Maintenance](../concept/01-indexing.md#maintenance)
+- **Description:** Deleting a document, a folder or an instance, and clearing the index, remove the entries but leave the extracted text and the preview image in object storage. The files of existing documents stay untouched. A command removes the leftovers of the past, with a dry run that only counts.
+- **Acceptance criteria:**
+  - [ ] After deleting a document, a folder and an instance, neither text nor preview of them is in storage.
+  - [ ] After "Clear index" neither text nor preview is in storage.
+  - [ ] The files of existing documents stay.
+  - [ ] A command removes text and previews that no document refers to. Its dry run only counts and changes nothing.
+  - [ ] Tests cover the four deletion paths and the command.
+- **Files:** `backend/app/Services/Preview/PreviewRenderer.php`, `backend/tests/Feature/`

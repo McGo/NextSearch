@@ -13,7 +13,7 @@ List of all larger pieces of work with their status. What holds today is describ
 | 07 | [Documents follow their file](epic-07-document-identity.md) | done (2026-10-16) | 2 done |
 | 08 | [Runtime and bundled services](epic-08-runtime-and-bundled-services.md) | in progress | 3 done, 2 open |
 | 09 | [Reliable text extraction](epic-09-reliable-text-extraction.md) | done (2026-12-17) | 3 done |
-| 10 | [Faults in indexing](epic-10-indexing-faults.md) | open | 3 open |
+| 10 | [Faults in indexing](epic-10-indexing-faults.md) | open | 4 open |
 
 A status is open, in progress, done or deferred.
 

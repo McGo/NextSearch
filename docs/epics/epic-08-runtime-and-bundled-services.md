@@ -41,6 +41,8 @@ Versions 0.8.1 to 0.9.3 moved the images and the services shipped with them to c
 
 ### [E-08.05] Bring the Unraid guide up to the current version
 - **Status:** open
+- **Priority:** high
+- **Status note:** Not started, no branch, no merge request. The Tika 4 switch runs in the same repository on the branch `McGo/tika4`, to be agreed before the start. A release on Docker Hub only after Mirko's approval.
 - **Source:** [unraid.md](../unraid.md) pins NextSearch 0.2.4 and combines it with Tika 4.3 and Gotenberg 9. According to the [changelog](../../CHANGELOG.md#0100--2026-12-17), a version before 0.10.0 must not meet Tika 4 because it would store bad texts. Office previews with Gotenberg 9 need at least [0.9.3](../../CHANGELOG.md#093--2026-12-16).
 - **Concept:** [unraid.md](../unraid.md#recommended-the-compose-manager-plugin)
 - **Description:** Name a version in the guide that fits the services next to it, and make sure a release does not leave it behind again.
